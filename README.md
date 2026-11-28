@@ -1,16 +1,49 @@
-# React + Vite
+# Event Access Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Digital entry passes for a private event. Each guest receives a personal link (`/access/HT-001`). It opens an animated pass showing their name, category (e.g. VVIP) and table, with a scannable-style barcode. Ushers check the pass at the door, and guests can open the event menu from the same site.
 
-Currently, two official plugins are available:
+Used for a live event with 130+ guests, deployed on Cloudflare.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- **Personal pass per guest**: the pass ID in the URL is matched against the guest list, case-insensitively. Unknown or missing IDs show a clear "invalid pass" screen.
+- **Seating built in**: each pass shows the guest's table, so ushers don't need a printed list.
+- **Deterministic barcode**: generated from the pass ID, so the same guest always gets the same bars.
+- **3D tilt card** that follows the pointer, with animations that switch off for users who prefer reduced motion.
+- **Event menu page** at `/menu`.
+- **Spreadsheet to site**: `src/build-guests.mjs` converts the organiser's Excel guest list into `src/guests.js`. Phone numbers are deliberately left out, because everything in that file ships in the public JavaScript bundle.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Stack
 
-## Expanding the Oxlint configuration
+React 19 · React Router 7 · Tailwind CSS v4 · Framer Motion · Lucide icons · Vite · Oxlint · Cloudflare Workers (static assets, SPA fallback)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Run it locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173/access/HT-001`
+
+## Update the guest list
+
+```bash
+npm i -D xlsx
+node src/build-guests.mjs guests.xlsx src/guests.js
+```
+
+The spreadsheet needs these columns: `S/N`, `Name`, `Category`, `Table`.
+
+## Deploy
+
+```bash
+npm run build
+npx wrangler deploy
+```
+
+`wrangler.toml` serves `dist/` with single-page-app fallback, so deep links like `/access/HT-042` work.
+
+---
+
+Built by [Iruesiri Igho-Iggue](https://github.com/ighoiggueiruesiri) · [Portfolio](https://www.resourcexity.com/portfolio)
